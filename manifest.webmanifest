@@ -1,7 +1,7 @@
 {
-  "name": "Calendrier de l'Après",
-  "short_name": "L'Après",
-  "description": "36 petits rendez-vous en attendant le grand.",
+  "name": "Pour Miyu",
+  "short_name": "Pour Miyu",
+  "description": "Quelque chose se prépare.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
