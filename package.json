@@ -1,0 +1,9 @@
+{
+  "name": "calendrier-apres",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
+}

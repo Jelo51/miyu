@@ -1,0 +1,16 @@
+{
+  "name": "Calendrier de l'Après",
+  "short_name": "L'Après",
+  "description": "36 petits rendez-vous en attendant le grand.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFE4EC",
+  "theme_color": "#FFE4EC",
+  "icons": [
+    { "src": "media/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "media/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "media/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
