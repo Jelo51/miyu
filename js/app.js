@@ -118,7 +118,7 @@
   /* ---------- Mode test ---------- */
   const qs = new URLSearchParams(location.search);
   if (qs.has("dev")) {
-    if (sha256js(qs.get("dev")) === C.devKeyHash) { CAL.store.set("dev", true); CAL.store.set("auth", true); CAL.store.set("token", sha256js("cda-token:" + qs.get("dev"))); }
+    if (sha256js(qs.get("dev")) === C.devKeyHash) { CAL.store.set("dev", true); CAL.store.set("auth", true); CAL.store.set("skipTeaser", true); CAL.store.set("token", sha256js("cda-token:" + qs.get("dev"))); }
     if (qs.get("dev") === "off") ["dev", "simDate", "unlockAll", "skipTeaser"].forEach(CAL.store.del);
   }
   CAL.dev = !!CAL.store.get("dev", false);
@@ -354,6 +354,8 @@
   };
   CAL.allCoupons = () => {
     const out = [];
+    if (C.teaser && C.teaser.reward && CAL.teaserRewardEarned && CAL.teaserRewardEarned() && CAL.isUnlocked(window.CAL_CASES[0]))
+      out.push({ cp: C.teaser.reward, id: "teaser_reward", c: Object.assign({}, window.CAL_CASES[0], { day: 1 }) });
     window.CAL_CASES.forEach((c) => {
       if (!CAL.isUnlocked(c)) return;
       const list = c.coupons || (c.coupon ? [c.coupon] : []);
@@ -369,7 +371,13 @@
   CASES.forEach((c, i) => (c.day = i + 1));
   const first = CAL.parseDate(CASES[0].date), last = CAL.parseDate(CASES[CASES.length - 1].date);
   const opened = () => CAL.store.get("opened", []);
-  const markOpened = (d) => { const o = opened(); if (!o.includes(d)) { o.push(d); CAL.store.set("opened", o); } };
+  const markOpened = (d) => {
+    const o = opened();
+    if (!o.includes(d)) {
+      o.push(d); CAL.store.set("opened", o);
+      const at = CAL.store.get("openedAt", {}); at[d] = CAL.now().toISOString(); CAL.store.set("openedAt", at);
+    }
+  };
 
   const app = document.getElementById("app");
 
@@ -434,6 +442,7 @@
 
     let status;
     if (idx < 1) status = idx === 0 ? "La première case s'ouvre demain." : `La première case s'ouvre dans ${1 - idx} jours.`;
+    else if (today > last) status = "Toutes les cases sont ouvertes. Merci d'avoir joué le jeu.";
     else if (today >= CAL.parseDate(CAL.iso(reunion))) status = "C'est aujourd'hui. Enfin.";
     else status = `Jour ${Math.min(idx, CASES.length)} sur ${CASES.length}, ${leftDays <= 1 ? "plus qu'un dodo" : "encore " + leftDays + " dodos"}`;
 
@@ -452,7 +461,8 @@
       h("p", { class: "status" }, status),
       h("div", { class: "progress", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": CASES.length, "aria-valuenow": unlockedCount },
         h("div", { class: "progress-fill", style: { width: (unlockedCount / CASES.length) * 100 + "%" } })),
-      bannerEl()
+      bannerEl(),
+      souvenirEl(today)
     );
 
     const months = {};
@@ -471,6 +481,17 @@
 
     const m = location.hash.match(/^#j(\d+)$/);
     if (m) { const c = CASES[+m[1] - 1]; if (c && CAL.isUnlocked(c)) openCase(c, true); }
+  }
+
+  /** Après le dernier jour : mode souvenir, prochain rendez-vous la capsule */
+  function souvenirEl(today) {
+    if (today <= last) return null;
+    const cap = CASES.find((c) => c.type === "capsule");
+    const unlock = CAL.parseDate((cap && cap.unlockDate) || C.capsuleUnlock);
+    const n = CAL.daysBetween(today, unlock);
+    return h("div", { class: "souvenir" }, CAL.icon("mail"),
+      h("span", null, n > 0 ? `Le calendrier est terminé, mais il reste un rendez-vous : ta capsule s'ouvre dans ${n} jour${n > 1 ? "s" : ""}.` : "Ta capsule temporelle est ouverte."),
+      cap ? h("button", { class: "banner-btn", onclick: () => openCase(cap) }, n > 0 ? "La voir" : "L'ouvrir") : null);
   }
 
   /** Bandeau : installer l'appli, ou activer les rappels */
@@ -560,6 +581,8 @@
     buildBody(body, cleanups);
   }
 
+  CAL.sheet = (eyebrow, title, build) => { history.pushState(null, "", "#bons"); sheet(eyebrow, title, build); };
+
   function openCase(c, fromHash) {
     const firstTime = !opened().includes(c.day);
     markOpened(c.day);
@@ -624,6 +647,7 @@
           h("button", { onclick: () => { CAL.store.resetProgress(); CAL.toast("Progression remise à zéro"); renderApp(); } }, "Réinitialiser la progression"),
           h("button", { onclick: () => { CAL.store.del("auth"); location.reload(); } }, "Voir l'accueil"),
           h("button", { onclick: () => { CAL.store.del("skipTeaser"); const d = CAL.parseDate(CASES[0].date); d.setDate(d.getDate() - 1); CAL.store.set("simDate", CAL.iso(d)); location.reload(); } }, "Voir la page d'attente")),
+        h("div", { class: "dev-row" }, h("button", { class: "dev-dash", onclick: () => CAL.openDashboard && CAL.openDashboard() }, "Tableau de bord")),
         h("label", null, "Serveur et notifications"),
         h("p", { class: "dev-note" }, CAL.apiOK ? "Serveur connecté (heure, sauvegarde, notifications)." : "Serveur non joignable : le site fonctionne en local (normal dans l'aperçu ou en local)."),
         h("div", { class: "dev-row" },
@@ -674,16 +698,16 @@
   // Le paquet : on peut le secouer, il lâche une phrase à chaque fois (sans rien dévoiler)
   function giftEl(hints) {
     let i = 0;
-    const bubble = h("p", { class: "gift-hint", "aria-live": "polite" }, CAL.tpl(T.giftPrompt || "Tu peux secouer le paquet, si tu veux."));
+    const bubble = hints.length ? h("p", { class: "gift-hint", "aria-live": "polite" }, CAL.tpl(T.giftPrompt || "")) : null;
     const box = h("button", { class: "gift", "aria-label": "Secouer le paquet", onclick: () => {
       box.classList.remove("shake-gift"); void box.offsetWidth; box.classList.add("shake-gift");
       CAL.sound(i % 3 === 2 ? "pop" : "tick");
-      if (hints.length) { bubble.textContent = CAL.tpl(hints[i % hints.length]); i++; }
-      if (i === hints.length) { const r = box.getBoundingClientRect(); CAL.confetti({ count: 50, x: r.left + r.width / 2, y: r.top, quiet: true }); }
+      if (hints.length) { bubble.textContent = CAL.tpl(hints[i % hints.length]); }
+      if (++i % 6 === 0) { const r = box.getBoundingClientRect(); CAL.confetti({ count: 40, x: r.left + r.width / 2, y: r.top, quiet: true }); }
     } },
       h("span", { class: "gift-lid" }), h("span", { class: "gift-body" }), h("span", { class: "gift-rib" }),
       h("span", { class: "gift-bow", html: `<svg viewBox="0 0 24 24">${CAL.themes.SHAPES.bow("currentColor")}</svg>` }));
-    return h("div", { class: "gift-row" }, box, bubble);
+    return bubble ? h("div", { class: "gift-row" }, box, bubble) : box;
   }
 
   // Accès discret (pour toi) : un point presque invisible en bas à droite → page de connexion
@@ -698,9 +722,11 @@
       h("h1", { class: "login-title" }, CAL.tpl(T.title || "Quelque chose se prépare")),
       T.hand ? h("p", { class: "teaser-hand" }, CAL.tpl(T.hand)) : null,
       h("p", { class: "login-sub" }, CAL.tpl(T.text || "")),
-      giftEl(T.hints || []),
-      h("p", { class: "eyebrow" }, CAL.tpl(T.countdownLabel || "Ouverture dans")),
-      CAL.countdownEl(openingAt(), { cleanup: (f) => (waitStop = f) }, { doneText: " " }));
+      h("div", { class: "teaser-cd" },
+        h("div", null, h("p", { class: "eyebrow" }, CAL.tpl(T.countdownLabel || "Ouverture dans")),
+          CAL.countdownEl(openingAt(), { cleanup: (f) => (waitStop = f) }, { doneText: " " })),
+        giftEl([])),
+      CAL.teaserBox ? CAL.teaserBox() : null);
     app.replaceChildren(h("main", { class: "login" }, card), secretDot());
     const needHelp = !CAL.store.get("installSeen", false) || (CAL.device && CAL.device.standalone() && !CAL.store.get("pushAsked", false) && CAL.push.permission() === "default");
     if (needHelp && !CAL.dev && CAL.showInstallHelp) setTimeout(() => { if (document.body.classList.contains("is-teaser")) CAL.showInstallHelp({ doneLabel: "C'est noté" }); }, 2500);

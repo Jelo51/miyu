@@ -58,16 +58,45 @@ window.CAL_CONFIG = {
     title: "Quelque chose se prépare",
     hand: "pour toi",                          // écrit à la main sous le titre
     text: "Je ne peux rien te dire de plus. Rendez-vous le 21 décembre.",
-    giftPrompt: "Tu peux secouer le paquet, si tu veux.",
-    hints: [                                   // une phrase par secousse (sans rien dévoiler)
-      "Ça fait un petit bruit…",
-      "C'est plus léger que ça en a l'air.",
-      "Il y a quelque chose qui bouge là-dedans.",
-      "Non, toujours pas.",
-      "Tu vas finir par l'abîmer.",
-      "Patience, mon amour.",
-    ],
     countdownLabel: "Ouverture dans",
+
+    /* ----- LA BOX DU JOUR (une raison de revenir chaque jour) ----- */
+    start: "2026-12-04",                        // premier jour de la box
+    // 1) Le mot mystère : une lettre de plus chaque jour, dans le désordre.
+    //    Elle peut tenter de le deviner à tout moment.
+    word: "UNE SURPRISE PAR JOUR",
+    // 2) « Que penses-tu que c'est ? » : 3 essais par jour, réponse chaud / froid.
+    //    Mots-clés repérés dans sa proposition (accents et majuscules ignorés).
+    guessesPerDay: 3,
+    hotcold: {
+      brulant: ["calendrier", "calendrier de l'avent", "case", "cases", "une surprise par jour", "surprise par jour", "chaque jour", "tous les jours", "36", "trente-six", "appli", "application", "site"],
+      chaud: ["jeu", "jeux", "quiz", "defi", "defis", "bon", "bons", "lettre", "lettres", "mot", "mots", "message", "messages", "surprises", "cadeaux", "petits cadeaux", "jours"],
+      tiede: ["cadeau", "surprise", "voyage", "sortie", "restaurant", "resto", "photo", "photos", "video", "musique", "playlist", "chanson", "film", "souvenir", "souvenirs"],
+    },
+    // 3) La question du jour (choice = boutons, scale = note de 1 à 10, text = réponse libre)
+    questions: {
+      "2026-12-04": { type: "choice", q: "Devant un cadeau, tu es plutôt du genre à…", options: ["Le secouer", "Attendre sagement", "Chercher où il était caché", "Tout deviner avant"] },
+      "2026-12-05": { type: "scale", q: "Ton niveau de curiosité, là, tout de suite ?" },
+      "2026-12-06": { type: "text", q: "Décris la surprise en trois mots, au pif." },
+      "2026-12-07": { type: "choice", q: "Selon toi, c'est plutôt…", options: ["Quelque chose à ouvrir", "Quelque chose à écouter", "Quelque chose à vivre", "Quelque chose à garder"] },
+      "2026-12-08": { type: "text", q: "Ton souvenir préféré de nous, en une phrase ?" },
+      "2026-12-09": { type: "choice", q: "Ça tient dans…", options: ["Une boîte", "Une enveloppe", "Un téléphone", "Un cœur"] },
+      "2026-12-10": { type: "scale", q: "Combien de fois es-tu venue voir cette page ? (sois honnête)" },
+      "2026-12-11": { type: "text", q: "Si tu pouvais choisir la surprise, ce serait quoi ?" },
+      "2026-12-12": { type: "choice", q: "Ta couleur du jour ?", options: ["Rose", "Rouge", "Blanc", "Doré"] },
+      "2026-12-13": { type: "text", q: "Une chanson qui te fait penser à moi ?" },
+      "2026-12-14": { type: "text", q: "Aujourd'hui, ça fait 6 mois. Un mot pour l'occasion ?" },
+      "2026-12-15": { type: "scale", q: "Ton impatience, de 1 à 10 ?" },
+      "2026-12-16": { type: "choice", q: "Ton pari : la surprise dure…", options: ["Un jour", "Une semaine", "Un mois", "Tout l'hiver"] },
+      "2026-12-17": { type: "text", q: "Qu'est-ce que tu as le plus hâte de faire pendant tes vacances ?" },
+      "2026-12-18": { type: "choice", q: "Prête pour le 21 ?", options: ["Pas du tout", "Un peu", "Carrément", "Je ne dors plus"] },
+      "2026-12-19": { type: "text", q: "Ta dernière théorie avant la révélation ?" },
+      "2026-12-20": { type: "text", q: "Demain, c'est le grand jour. Un dernier mot avant ?" },
+    },
+    // 4) La série : si elle passe chaque jour jusqu'au 20, une récompense l'attend le 21.
+    streakMin: 7,                               // jours d'affilée minimum pour la récompense
+    reward: { icon: "crown", title: "La récompense de ta patience", text: "Une soirée entièrement à ton image : tu choisis tout, je m'occupe de tout.", validity: "Débloqué pour être venue chaque jour" },
+
     // si elle trouve la page de connexion et entre le bon mot de passe trop tôt :
     oupsTitle: "Oups, pas avant",
     oupsHand: "mon amour",

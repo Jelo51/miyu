@@ -27,7 +27,8 @@ media/                tes photos et ton message vocal
 - Tape la clé de test (`devKey` dans config.js) **à la place du mot de passe**, ou ajoute `?dev=loisdev2026` à l'adresse.
 - Le panneau « Mode test » en bas à gauche permet de : choisir une date simulée (−1 j / +1 j), tout débloquer, remettre à zéro, revoir l'écran d'accueil.
 - Raccourci : `?dev=loisdev2026&date=2026-12-25`. Pour quitter : `?dev=off`.
-- **Page d'attente :** jusqu'au 21 décembre à minuit, le lien affiche le teaser (vichy, Vinyle rose, cœurs, marguerites, lys, nœuds, paquet à secouer, compte à rebours). Textes dans `config.js` → `teaser`. **Accès test :** le petit point presque invisible en bas à droite mène à la connexion ; tape ta clé de test. Si elle y entre son mot de passe avant l'heure, elle tombe sur « Oups, pas avant … mon amour ».
+- **Page d'attente + box du jour :** jusqu'au 21/12, le teaser propose chaque jour une lettre du mot mystère, 3 essais « Que penses-tu que c'est ? » (chaud/froid) et une question. Tout se règle dans `config.js` → `teaser` (mot, mots-clés chaud/froid, questions par date, récompense de la série). **Accès test :** petit point en bas à droite → clé de test.
+- **Tableau de bord :** panneau test → « Tableau de bord » : ce qu'elle devine, ses réponses, ses cases, le journal, et le bouton « Je pense à toi ».
 - En local : `python3 -m http.server` dans le dossier, puis http://localhost:8000.
 
 ## Modifier une case
@@ -98,7 +99,9 @@ Chaque modification poussée sur GitHub (même depuis l'éditeur web) met le sit
 | Sauvegarde | `api/state.js` | Progression, réponses, bons, capsule. Retrouvés si elle change d'appareil. La capsule scellée n'est jamais renvoyée avant le 14 juin 2027 |
 | Te prévenir | `api/notify.js` | Bons, sondages, bingo, ouvertures de cases… par notification push sur ton téléphone, et WhatsApp quand CallMeBot sera configuré. Sinon, le site lui propose d'envoyer le message elle-même |
 | Abonnements | `api/subscribe.js` | Enregistre son téléphone (rappels) et le tien (ses notifications) |
-| Rappel quotidien | `api/cron-daily.js` | « Ta case du jour est prête » vers 13 h, seulement si elle ne l'a pas encore ouverte |
+| Rappel quotidien | `api/cron-daily.js` | Vers 13 h : « la box du jour » pendant le teaser, « ta case du jour » du 21/12 au 25/01 (si pas encore ouverte), et « ta capsule s'ouvre » le 14 juin |
+| Tableau de bord | `api/admin.js` | Sa progression, ses réponses, le journal (mode test uniquement) |
+| Je pense à toi | `api/send.js` | Ton mot arrive en notification sur son téléphone |
 
 Le mode test écrit dans un espace séparé (`dev`) : tes essais ne touchent jamais sa progression. Sans serveur (aperçu, fichier local), le site fonctionne en local comme avant.
 

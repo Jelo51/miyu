@@ -12,6 +12,7 @@ check x play pause delete corner-down-left snowflake tree-pine wine shirt sunris
 palette sofa chef-hat mic-vocal moon-star messages-square coffee footprints clock cookie music plane
 sun umbrella book-open flower image-plus house
 volume-2 volume-x smartphone bell bell-ring share square-plus ellipsis-vertical grid-3x3 list-music
+flame thermometer layout-dashboard activity eye-off refresh-cw
 `.trim().split(/\s+/);
 const pascal = (s) => s.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("");
 const out = {};
