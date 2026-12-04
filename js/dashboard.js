@@ -45,7 +45,18 @@
       body.append(h("p", { class: "muted" }, "Chargement…"));
       let data;
       try { data = await CAL.api("/admin"); }
-      catch (e) { body.replaceChildren(h("p", { class: "error" }, "Impossible de charger les données (serveur non joignable ou mode test non reconnu).")); return; }
+      catch (e) {
+        const code = String(e.message || e);
+        const why = {
+          "http-404": "La fonction du tableau de bord n'est pas encore en ligne : vérifie que api/admin.js a bien été envoyé sur GitHub, puis attends la fin du déploiement Vercel.",
+          "http-401": "Ton appareil n'est pas reconnu comme le tien : quitte le mode test (?dev=off), puis reviens par le petit point avec ta clé de test. Si ça persiste, vérifie la variable CAL_DEV_TOKENS dans Vercel, puis Redeploy.",
+          "http-503": "Le serveur ne joint pas la base de données : vérifie qu'Upstash est bien connecté au projet, puis Redeploy.",
+          "no-api": "Le serveur n'est pas disponible ici (aperçu ou fichier local).",
+        }[code] || "Le serveur ne répond pas pour l'instant. Réessaie dans un instant.";
+        body.replaceChildren(h("p", { class: "error" }, why), h("p", { class: "muted small" }, "Code : " + code),
+          h("div", { class: "actions" }, h("button", { class: "btn btn-ghost", onclick: () => CAL.openDashboard() }, CAL.label("Réessayer", "refresh-cw"))));
+        return;
+      }
       const it = data.items || {}, v = (k, d) => (it[k] ? it[k].v : d);
       const teaser = v("teaser", { visits: [], guesses: [], answers: {}, word: { tries: [] } });
       const opened = v("opened", []), openedAt = v("openedAt", {});
