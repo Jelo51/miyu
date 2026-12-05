@@ -77,46 +77,92 @@
       h("div", { class: "tbox-streak", title: "Jours d'affilée" }, CAL.icon("flame"), h("b", null, s), h("span", null, s > 1 ? "jours d'affilée" : "jour"))));
     box.append(h("p", { class: "tbox-note" }, `Reviens chaque jour : une lettre de plus, de nouveaux essais, une nouvelle question. Viens tous les jours jusqu'au 20, et une récompense t'attend le 21.`));
 
-    /* 1. Mot mystère */
-    const W = String(T.word || "UNE SURPRISE"), chars = [...W], letterPos = chars.map((c, i) => (/[A-Za-zÀ-ÿ0-9]/.test(c) ? i : -1)).filter((i) => i >= 0);
-    const order = wordOrder(letterPos.length);
-    const shown = st.word.found ? letterPos.length : Math.min(letterPos.length, Math.ceil((letterPos.length * (di + 1)) / total));
-    const visible = new Set(order.slice(0, shown).map((k) => letterPos[k]));
-    const tiles = h("div", { class: "mw-tiles" }, W.split(" ").map((word, wi, arr) => {
-      const offset = arr.slice(0, wi).reduce((a, w) => a + w.length + 1, 0);
-      return h("span", { class: "mw-word" }, [...word].map((c, k) => h("span", { class: "mw-tile" + (visible.has(offset + k) ? " on" : "") }, visible.has(offset + k) ? c.toUpperCase() : "")));
-    }));
+    /* 1. Mot mystère (façon Tusmo) */
+    const W = String(T.word || "UNE SURPRISE").toUpperCase();
+    const words = W.split(/\s+/).filter(Boolean).map((w) => letters(w).toUpperCase());
+    const A = words.join("");                                   // réponse, lettres seules
+    const starts = []; words.reduce((o, w) => { starts.push(o); return o + w.length; }, 0);
+    const startSet = new Set(T.wordFirstLetters === false ? [] : starts);
+    const rest = A.split("").map((_, i) => i).filter((i) => !startSet.has(i));
+    const order = wordOrder(rest.length).map((k) => rest[k]);
+    const daily = st.word.found ? rest.length : Math.min(rest.length, Math.ceil((rest.length * (di + 1)) / total));
+    // tentative → couleurs (bien placée / mal placée / absente), doublons gérés comme Tusmo
+    const score = (g) => {
+      const res = Array(A.length).fill("no"), cnt = {};
+      for (let i = 0; i < A.length; i++) { if (g[i] === A[i]) res[i] = "ok"; else cnt[A[i]] = (cnt[A[i]] || 0) + 1; }
+      for (let i = 0; i < A.length; i++) if (res[i] !== "ok" && g[i] && cnt[g[i]] > 0) { res[i] = "mis"; cnt[g[i]]--; }
+      return res;
+    };
+    const tries = st.word.tries.map((x) => ({ ...x, g: letters(x.text).toUpperCase().slice(0, A.length) }));
+    // lettres connues : 1re lettre de chaque mot + lettres du jour + lettres bien placées trouvées par elle
+    const known = new Map();
+    startSet.forEach((i) => known.set(i, "given"));
+    order.slice(0, daily).forEach((i) => known.set(i, "given"));
+    tries.forEach((x) => score(x.g).forEach((r, i) => { if (r === "ok" && !known.has(i)) known.set(i, "found"); }));
+    if (st.word.found) A.split("").forEach((_, i) => known.set(i, known.get(i) || "found"));
+    const absent = new Set(); tries.forEach((x) => [...x.g].forEach((c) => { if (!A.includes(c)) absent.add(c); }));
+
+    const row = (fill, cls) => h("div", { class: "mw-tiles " + (cls || "") }, words.map((w, wi) =>
+      h("span", { class: "mw-word" }, [...w].map((_, k) => { const i = starts[wi] + k; const t = fill(i); return h("span", { class: "mw-tile " + (t.cls || "") }, t.c || ""); }))));
+    const grid = row((i) => (known.has(i) ? { c: A[i], cls: "on" } : {}), "mw-main");
+
     const wMax = T.wordTriesPerDay || 3;
     const dayOf = (x) => x.d || CAL.iso(new Date(x.t));
-    const wLeft = Math.max(0, wMax - st.word.tries.filter((x) => dayOf(x) === today).length);
-    const wInput = h("input", { class: "input", placeholder: "Ta proposition…", maxlength: 60, autocomplete: "off", disabled: wLeft === 0 });
+    const wLeft = st.word.found ? 0 : Math.max(0, wMax - st.word.tries.filter((x) => dayOf(x) === today).length);
+    const live = row(() => ({}), "mw-live");
+    const counter = h("span", { class: "mw-count" }, `0/${A.length}`);
+    const paint = () => {
+      const g = letters(wInput.value).toUpperCase();
+      live.querySelectorAll(".mw-tile").forEach((el, i) => { el.textContent = g[i] || ""; el.className = "mw-tile" + (g[i] ? " typed" : ""); });
+      counter.textContent = `${Math.min(g.length, 99)}/${A.length}`;
+      counter.classList.toggle("full", g.length === A.length);
+      counter.classList.toggle("over", g.length > A.length);
+    };
+    const wInput = h("input", { class: "input", placeholder: wLeft ? "Tape ta phrase ici" : "Reviens demain", maxlength: 60, autocomplete: "off", autocapitalize: "characters", spellcheck: "false", disabled: wLeft === 0, oninput: paint });
     const wMsg = h("p", { class: "tbox-msg" });
     const wForm = h("form", { class: "tbox-row", onsubmit: (e) => {
       e.preventDefault();
       const v = wInput.value.trim(); if (!v || wLeft === 0) return;
-      const ok = letters(v) === letters(W);
+      const g = letters(v).toUpperCase();
+      if (g.length !== A.length) { wMsg.textContent = `Il faut exactement ${A.length} lettres (les espaces ne comptent pas). Là, tu en as ${g.length}.`; CAL.sound("locked"); return; }
+      const ok = g === A;
       st.word.tries.push({ d: today, t: CAL.now().toISOString(), text: v, ok });
       if (ok) {
         st.word.found = CAL.now().toISOString(); save(st);
-        CAL.confetti({ count: 200, hearts: 0.6 }); CAL.sound("tada");
+        CAL.confetti({ count: 220, hearts: 0.6 }); CAL.sound("tada");
         CAL.notify(`${C.herName} a trouvé le mot mystère : « ${v} »`, { silent: true, kind: "teaser" });
         renderAgain();
       } else {
         save(st);
-        wForm.classList.remove("shake"); void wForm.offsetWidth; wForm.classList.add("shake");
-        CAL.sound("locked");
-        CAL.notify(`${C.herName} tente le mot mystère : « ${v} »`, { silent: true, kind: "teaser" });
+        const r = score(g), good = r.filter((x) => x === "ok").length, mis = r.filter((x) => x === "mis").length;
+        CAL.sound(good ? "tick" : "locked");
+        CAL.notify(`${C.herName} tente le mot mystère : « ${v} » (${good} bien placée${good > 1 ? "s" : ""}, ${mis} mal placée${mis > 1 ? "s" : ""})`, { silent: true, kind: "teaser" });
         const n = wLeft - 1;
-        renderAgain(n > 0 ? `Ce n'est pas ça. Encore ${n} essai${n > 1 ? "s" : ""} aujourd'hui.` : "Ce n'est pas ça. Une lettre de plus demain, et trois nouveaux essais.", 0);
+        renderAgain(n > 0 ? `${good} bien placée${good > 1 ? "s" : ""}, ${mis} mal placée${mis > 1 ? "s" : ""}. Encore ${n} essai${n > 1 ? "s" : ""} aujourd'hui.` : "Pas encore… Une lettre de plus demain, et trois nouveaux essais.", 0);
       }
-    } }, wInput, h("button", { class: "btn btn-ghost", type: "submit", disabled: wLeft === 0 }, "Valider"));
+    } }, wInput, h("button", { class: "btn btn-primary", type: "submit", disabled: wLeft === 0 }, "Valider"));
+
+    const history = tries.slice(-6).reverse().map((x) => { const r = score(x.g); return row((i) => ({ c: x.g[i] || "", cls: x.g[i] ? r[i] : "" }), "mw-try"); });
+    const help = h("details", { class: "mw-help", open: !st.word.tries.length },
+      h("summary", null, "Comment jouer ?"),
+      h("ul", null,
+        h("li", null, `Trouve la phrase cachée : ${words.length} mots, ${words.map((w) => w.length).join(" · ")} lettres.`),
+        h("li", null, startSet.size ? "La première lettre de chaque mot est offerte, et une nouvelle lettre apparaît chaque jour." : "Une nouvelle lettre apparaît chaque jour."),
+        h("li", null, `Tape une phrase de ${A.length} lettres en tout (les espaces ne comptent pas), puis valide.`),
+        h("li", null, h("span", { class: "mw-dot ok" }), " bonne lettre au bon endroit, ", h("span", { class: "mw-dot mis" }), " bonne lettre mal placée, ", h("span", { class: "mw-dot no" }), " lettre absente."),
+        h("li", null, `${wMax} essais par jour. Les lettres bien placées restent affichées dans la grille.`)));
+
     box.append(h("div", { class: "tbox-block" },
       h("h3", { class: "tbox-title" }, "Le mot mystère"),
-      tiles,
+      T.wordHint ? h("p", { class: "mw-hint" }, CAL.tpl(T.wordHint)) : null,
+      grid,
       st.word.found ? h("p", { class: "tbox-msg ok" }, "Trouvé ! Tu as tout compris… ou presque.") : [
-        h("p", { class: "muted small" }, `${shown} lettre${shown > 1 ? "s" : ""} sur ${letterPos.length}, une de plus chaque jour. ` +
-          (wLeft ? `Encore ${wLeft} essai${wLeft > 1 ? "s" : ""} aujourd'hui.` : "Plus d'essais pour aujourd'hui : trois nouveaux demain.")),
-        wForm, wMsg]));
+        help,
+        h("p", { class: "muted small" }, wLeft ? `Encore ${wLeft} essai${wLeft > 1 ? "s" : ""} aujourd'hui.` : "Plus d'essais pour aujourd'hui : trois nouveaux demain."),
+        wLeft ? h("div", { class: "mw-live-wrap" }, live, counter) : null,
+        wForm, wMsg,
+        absent.size ? h("p", { class: "mw-absent" }, "Pas dans la phrase : ", h("b", null, [...absent].sort().join(" "))) : null],
+      history.length ? h("div", { class: "mw-history" }, h("p", { class: "muted small" }, "Tes derniers essais"), history) : null));
 
     /* 2. Que penses-tu que c'est ? */
     const max = T.guessesPerDay || 3;
