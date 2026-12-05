@@ -8,6 +8,8 @@
   const CAL = window.CAL, C = CAL.config, h = CAL.h;
   const onWeb = /^https?:$/.test(location.protocol);
   CAL.apiOK = false;
+  // badge « teaser » (avant le mot de passe) : box du jour, notifications, rappels — rien d'autre
+  CAL.PUBLIC_TOKEN = CAL._sha256js("cda-public:teaser");
 
   /* ---------- Appels au serveur ---------- */
   CAL.api = async function (path, body, method) {
@@ -17,7 +19,7 @@
     try {
       const r = await fetch("/api" + path, {
         method: method || (body ? "POST" : "GET"),
-        headers: { "Content-Type": "application/json", "x-cal-token": CAL.store.get("token", "") },
+        headers: { "Content-Type": "application/json", "x-cal-token": CAL.store.get("token", "") || CAL.PUBLIC_TOKEN },
         body: body ? JSON.stringify(body) : undefined,
         signal: ctrl.signal, cache: "no-store",
       });
@@ -43,7 +45,7 @@
   CAL.sync = (function () {
     const pending = new Set();
     let timer = null, busy = false;
-    const canSync = () => CAL.apiOK && CAL.store.get("token", "");
+    const canSync = () => CAL.apiOK;
     async function flush() {
       if (!canSync() || busy || !pending.size) return;
       busy = true;

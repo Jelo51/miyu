@@ -152,7 +152,8 @@ a { color: var(--rose-deep); }
 .teaser-hand { font: 400 2.2rem/1.1 var(--hand); color: var(--rose-deep); margin: .1rem 0 1rem; transform: rotate(-3deg); transform-origin: left; }
 .teaser .login-sub { margin-bottom: 1.6rem; }
 .teaser .countdown { margin-bottom: 1.4rem; }
-.teaser .cd-cell b { font-size: 2.3rem; color: var(--on-bg); }
+.teaser .cd-cell b { font-size: clamp(1.6rem, 7.2vw, 2.3rem); color: var(--on-bg); }
+.teaser .countdown { gap: 10px; flex-wrap: nowrap; }
 .teaser .cd-cell span { color: var(--on-bg); opacity: .7; }
 .envelope.sealed .env-seal { animation: none; }
 .secret-dot { position: fixed; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 5; width: 30px; height: 30px; border: 0; padding: 0; background: none; opacity: .22; }

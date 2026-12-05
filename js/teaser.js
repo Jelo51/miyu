@@ -86,13 +86,16 @@
       const offset = arr.slice(0, wi).reduce((a, w) => a + w.length + 1, 0);
       return h("span", { class: "mw-word" }, [...word].map((c, k) => h("span", { class: "mw-tile" + (visible.has(offset + k) ? " on" : "") }, visible.has(offset + k) ? c.toUpperCase() : "")));
     }));
-    const wInput = h("input", { class: "input", placeholder: "Ta proposition…", maxlength: 60, autocomplete: "off" });
+    const wMax = T.wordTriesPerDay || 3;
+    const dayOf = (x) => x.d || CAL.iso(new Date(x.t));
+    const wLeft = Math.max(0, wMax - st.word.tries.filter((x) => dayOf(x) === today).length);
+    const wInput = h("input", { class: "input", placeholder: "Ta proposition…", maxlength: 60, autocomplete: "off", disabled: wLeft === 0 });
     const wMsg = h("p", { class: "tbox-msg" });
     const wForm = h("form", { class: "tbox-row", onsubmit: (e) => {
       e.preventDefault();
-      const v = wInput.value.trim(); if (!v) return;
+      const v = wInput.value.trim(); if (!v || wLeft === 0) return;
       const ok = letters(v) === letters(W);
-      st.word.tries.push({ t: CAL.now().toISOString(), text: v, ok });
+      st.word.tries.push({ d: today, t: CAL.now().toISOString(), text: v, ok });
       if (ok) {
         st.word.found = CAL.now().toISOString(); save(st);
         CAL.confetti({ count: 200, hearts: 0.6 }); CAL.sound("tada");
@@ -101,15 +104,19 @@
       } else {
         save(st);
         wForm.classList.remove("shake"); void wForm.offsetWidth; wForm.classList.add("shake");
-        CAL.sound("locked"); wMsg.textContent = "Ce n'est pas ça. Une lettre de plus demain.";
-        wInput.value = "";
+        CAL.sound("locked");
         CAL.notify(`${C.herName} tente le mot mystère : « ${v} »`, { silent: true, kind: "teaser" });
+        const n = wLeft - 1;
+        renderAgain(n > 0 ? `Ce n'est pas ça. Encore ${n} essai${n > 1 ? "s" : ""} aujourd'hui.` : "Ce n'est pas ça. Une lettre de plus demain, et trois nouveaux essais.", 0);
       }
-    } }, wInput, h("button", { class: "btn btn-ghost", type: "submit" }, "Valider"));
+    } }, wInput, h("button", { class: "btn btn-ghost", type: "submit", disabled: wLeft === 0 }, "Valider"));
     box.append(h("div", { class: "tbox-block" },
-      h("h3", { class: "tbox-title" }, CAL.icon("type", "ico-accent"), "Le mot mystère"),
+      h("h3", { class: "tbox-title" }, "Le mot mystère"),
       tiles,
-      st.word.found ? h("p", { class: "tbox-msg ok" }, "Trouvé ! Tu as tout compris… ou presque.") : [h("p", { class: "muted small" }, `${shown} lettre${shown > 1 ? "s" : ""} sur ${letterPos.length}. Une de plus chaque jour.`), wForm, wMsg]));
+      st.word.found ? h("p", { class: "tbox-msg ok" }, "Trouvé ! Tu as tout compris… ou presque.") : [
+        h("p", { class: "muted small" }, `${shown} lettre${shown > 1 ? "s" : ""} sur ${letterPos.length}, une de plus chaque jour. ` +
+          (wLeft ? `Encore ${wLeft} essai${wLeft > 1 ? "s" : ""} aujourd'hui.` : "Plus d'essais pour aujourd'hui : trois nouveaux demain.")),
+        wForm, wMsg]));
 
     /* 2. Que penses-tu que c'est ? */
     const max = T.guessesPerDay || 3;
@@ -126,7 +133,7 @@
       const say = TEMP[temp].say[Math.floor(Math.random() * TEMP[temp].say.length)];
       if (temp === "brulant") { CAL.confetti({ count: 90, quiet: true }); CAL.sound("pop"); } else CAL.sound(temp === "froid" ? "locked" : "tick");
       CAL.notify(`${C.herName} devine : « ${v} » (${TEMP[temp].label.replace(" !", "")})`, { silent: true, kind: "teaser" });
-      renderAgain(say);
+      renderAgain(say, 1);
     } }, gInput, h("button", { class: "btn btn-primary", type: "submit", disabled: left === 0 }, "Essayer"));
     box.append(h("div", { class: "tbox-block" },
       h("h3", { class: "tbox-title" }, CAL.icon("circle-help", "ico-accent"), "Que penses-tu que c'est ?"),
@@ -155,9 +162,14 @@
     }
 
     let host = null;
-    function renderAgain(msg) {
+    // which : 0 = message sous le mot mystère, 1 = sous « Que penses-tu que c'est ? »
+    function renderAgain(msg, which) {
       const fresh = CAL.teaserBox();
-      if (msg) { const m = fresh.querySelectorAll(".tbox-msg")[1] || fresh.querySelector(".tbox-msg"); if (m) m.textContent = msg; }
+      if (msg) {
+        const blocks = fresh.querySelectorAll(".tbox-block");
+        const m = blocks[which || 0] && blocks[which || 0].querySelector(".tbox-msg:not(.ok)");
+        if (m) m.textContent = msg;
+      }
       box.replaceWith(fresh);
     }
     return box;

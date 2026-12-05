@@ -646,7 +646,17 @@
         h("div", { class: "dev-row" },
           h("button", { onclick: () => { CAL.store.resetProgress(); CAL.toast("Progression remise à zéro"); renderApp(); } }, "Réinitialiser la progression"),
           h("button", { onclick: () => { CAL.store.del("auth"); location.reload(); } }, "Voir l'accueil"),
-          h("button", { onclick: () => { CAL.store.del("skipTeaser"); const d = CAL.parseDate(CASES[0].date); d.setDate(d.getDate() - 1); CAL.store.set("simDate", CAL.iso(d)); location.reload(); } }, "Voir la page d'attente")),
+          h("button", { onclick: () => {
+            // garde la date simulée si elle tombe avant l'ouverture, sinon la date réelle, sinon la veille de l'ouverture
+            CAL.store.del("skipTeaser");
+            const open = CAL.parseDate(CASES[0].date);
+            if (CAL.today() >= open) {
+              const real = new Date(Date.now() + (CAL.clockOffset || 0));
+              const eve = new Date(open); eve.setDate(eve.getDate() - 1);
+              CAL.store.set("simDate", CAL.iso(real < open ? real : eve));
+            }
+            location.reload();
+          } }, "Voir la page d'attente")),
         h("div", { class: "dev-row" }, h("button", { class: "dev-dash", onclick: () => CAL.openDashboard && CAL.openDashboard() }, "Tableau de bord")),
         h("label", null, "Serveur et notifications"),
         h("p", { class: "dev-note" }, CAL.apiOK ? "Serveur connecté (heure, sauvegarde, notifications)." : "Serveur non joignable : le site fonctionne en local (normal dans l'aperçu ou en local)."),
@@ -713,6 +723,22 @@
   // Accès discret (pour toi) : un point presque invisible en bas à droite → page de connexion
   const secretDot = () => h("button", { class: "secret-dot", "aria-label": "Accès", onclick: () => { stopWait(); renderLogin(); } });
 
+  /** Mode test sur la page d'attente : changer de jour pour voir la box évoluer */
+  function teaserDevBar() {
+    const shift = (n) => { const d = CAL.today(); d.setDate(d.getDate() + n); CAL.store.set("simDate", CAL.iso(d)); tooEarly() ? renderTeaser() : enter(); };
+    const di = CAL.daysBetween(CAL.parseDate(T.start || CAL.iso(CAL.today())), CAL.today()) + 1;
+    return h("div", { class: "dev open" },
+      h("div", { class: "dev-toggle" }, CAL.icon("wrench"), `Mode test · ${CAL.fmt(CAL.today())} (jour ${di} de la box)`),
+      h("div", { class: "dev-body" },
+        h("div", { class: "dev-row" },
+          h("button", { onclick: () => shift(-1) }, "−1 j"),
+          h("button", { onclick: () => shift(1) }, "+1 j"),
+          h("button", { onclick: () => { CAL.store.del("simDate"); tooEarly() ? renderTeaser() : enter(); } }, "Aujourd'hui")),
+        h("div", { class: "dev-row" },
+          h("button", { onclick: () => { CAL.store.del("teaser"); renderTeaser(); CAL.toast("Box remise à zéro (espace test)"); } }, "Réinitialiser la box"),
+          h("button", { onclick: () => { CAL.store.set("skipTeaser", true); stopWait(); enter(); } }, "Retour au calendrier"))));
+  }
+
   function renderTeaser() {
     stopWait();
     document.body.className = "is-login is-teaser";
@@ -727,7 +753,7 @@
           CAL.countdownEl(openingAt(), { cleanup: (f) => (waitStop = f) }, { doneText: " " })),
         giftEl([])),
       CAL.teaserBox ? CAL.teaserBox() : null);
-    app.replaceChildren(h("main", { class: "login" }, card), secretDot());
+    app.replaceChildren(h("main", { class: "login" }, card), CAL.dev ? teaserDevBar() : secretDot());
     const needHelp = !CAL.store.get("installSeen", false) || (CAL.device && CAL.device.standalone() && !CAL.store.get("pushAsked", false) && CAL.push.permission() === "default");
     if (needHelp && !CAL.dev && CAL.showInstallHelp) setTimeout(() => { if (document.body.classList.contains("is-teaser")) CAL.showInstallHelp({ doneLabel: "C'est noté" }); }, 2500);
     watchOpening(card);

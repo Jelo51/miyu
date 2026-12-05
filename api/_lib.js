@@ -7,6 +7,7 @@
    - CALLMEBOT_PHONE / CALLMEBOT_KEY  (facultatif) WhatsApp automatique
    - CRON_SECRET      protège le rappel de 13h                                   */
 import webpush from "web-push";
+import { createHash } from "node:crypto";
 
 const DB_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const DB_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
@@ -34,10 +35,17 @@ export async function hgetall(key) {
 
 const list = (name) => (process.env[name] || "").split(",").map((s) => s.trim()).filter(Boolean);
 
-/** "miyu", "dev" ou null selon le jeton envoyé par le site */
+/* Badge « teaser » : utilisé avant qu'elle entre son mot de passe.
+   Il ne permet que d'écrire et lire la box du jour (clé "teaser"), de te prévenir,
+   et d'activer ses rappels. Rien d'autre. */
+export const PUBLIC_TOKEN = createHash("sha256").update("cda-public:teaser").digest("hex");
+export const PUBLIC_KEYS = ["teaser"];
+
+/** "miyu", "dev", "public" ou null selon le jeton envoyé par le site */
 export function nsFromToken(req) {
   const t = String(req.headers["x-cal-token"] || "");
   if (!t) return null;
+  if (t === PUBLIC_TOKEN) return "public";
   if (list("CAL_TOKENS").includes(t)) return "miyu";
   if (list("CAL_DEV_TOKENS").includes(t)) return "dev";
   return null;

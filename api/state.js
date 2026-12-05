@@ -1,7 +1,7 @@
 /* Sauvegarde de la progression (cases ouvertes, réponses, capsule…)
    GET  → tout l'état ; POST { items: { clé: { v, t } } } → fusion (le plus récent gagne)
    La capsule scellée n'est jamais renvoyée en clair avant sa date d'ouverture.            */
-import { redis, hgetall, nsFromToken, readBody } from "./_lib.js";
+import { redis, hgetall, nsFromToken, readBody, PUBLIC_KEYS } from "./_lib.js";
 
 function protect(items) {
   const now = Date.now();
@@ -18,9 +18,14 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const ns = nsFromToken(req);
   if (!ns) return res.status(401).json({ error: "unauthorized" });
-  const key = `state:${ns}`;
+  const pub = ns === "public";
+  const key = pub ? "state:miyu" : `state:${ns}`;
+  const allowed = (k) => !pub || PUBLIC_KEYS.includes(k);
   try {
-    if (req.method === "GET") return res.status(200).json({ items: protect(await hgetall(key)) });
+    if (req.method === "GET") {
+      const all = protect(await hgetall(key));
+      return res.status(200).json({ items: Object.fromEntries(Object.entries(all).filter(([k]) => allowed(k))) });
+    }
     if (req.method === "POST") {
       const body = readBody(req);
       if (body.reset) {
@@ -32,7 +37,7 @@ export default async function handler(req, res) {
       const current = await hgetall(key);
       const args = [];
       for (const [k, it] of Object.entries(incoming)) {
-        if (!it || typeof it.t !== "number" || k.length > 80) continue;
+        if (!it || typeof it.t !== "number" || k.length > 80 || !allowed(k)) continue;
         if (!current[k] || it.t > current[k].t) args.push(k, JSON.stringify({ v: it.v ?? null, t: it.t }));
       }
       if (args.length) await redis("HSET", key, ...args);

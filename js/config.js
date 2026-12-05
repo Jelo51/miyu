@@ -65,6 +65,7 @@ window.CAL_CONFIG = {
     // 1) Le mot mystère : une lettre de plus chaque jour, dans le désordre.
     //    Elle peut tenter de le deviner à tout moment.
     word: "UNE SURPRISE PAR JOUR",
+    wordTriesPerDay: 3,                         // essais par jour pour le mot (non cumulables)
     // 2) « Que penses-tu que c'est ? » : 3 essais par jour, réponse chaud / froid.
     //    Mots-clés repérés dans sa proposition (accents et majuscules ignorés).
     guessesPerDay: 3,
