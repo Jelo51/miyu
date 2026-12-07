@@ -39,6 +39,14 @@ Ce n'est pas un calendrier de l'Avent. C'est un calendrier de l'*Après* : pas p
     signature: "{moi}",
     signatureRole: "Président du jury, fan n°1",
     coupon: { icon: "wine", title: "Une soirée pour fêter ta fin de stage", text: "Restaurant de ton choix, à ton retour. C'est moi qui invite.", validity: "Valable dès le 25 janvier" },
+    portfolio: {
+      eyebrow: "Et pour la suite…",
+      text: `À ton retour, place à la recherche de CDI. Alors je t'ai préparé une **maquette de portfolio** : ton parcours chez Orange Côte d'Ivoire, Bayard et Dom Pérignon, tes réalisations, tes compétences.
+
+Tout se modifie directement sur la page : clique sur **Modifier** tout en bas, entre le mot de passe du calendrier, et change ce que tu veux. Les textes surlignés sont des exemples à remplacer. Il n'y a plus qu'à le remplir pendant les vacances… ou pas, profite d'abord.`,
+      label: "Découvrir ton portfolio",
+      url: "https://maelys-yace.com/", // adresse du portfolio (ex. "https://miyu-nom.fr") ; tant que c'est vide, le bouton n'apparaît pas
+    },
   },
   {
     date: "2026-12-23", type: "bingo", icon: "grid-3x3", theme: "pastel/melange", title: "Le bingo des vacances",
@@ -62,12 +70,11 @@ Pour pimenter ces 36 jours, voici ta grille de **bingo des vacances**. Coche une
   },
   {
     date: "2026-12-24", type: "wordle", icon: "type", theme: "vinyle/pois", title: "Le mot mystère",
-    todo: "Choisis un mot lié à votre histoire",
-    intro: `Veille de Noël, petit jeu ! Un mot se cache ici, et il a un lien avec **nous**. Tu as 6 essais. Les lettres en **or** sont bien placées, celles en **rose** sont dans le mot mais ailleurs.`,
-    word: "COMPLICE", // à compléter : ton mot (5 à 8 lettres, sans espace ; les accents sont ignorés)
+    intro: `Veille de Noël, petit jeu ! Un mot se cache ici, et il a un lien avec **nous**. Tu as 6 essais, la première lettre est offerte. Les lettres en **or** sont bien placées, celles en **rose** sont dans le mot mais ailleurs.`,
+    word: "DENIGRANT", // les accents sont ignorés
     tries: 6,
-    winText: `Bravo ! C'est exactement ce qu'on est. Joyeux réveillon, profite bien de ta famille ce soir.`,
-    loseText: `Pas grave, maintenant tu sais. Joyeux réveillon, profite bien de ta famille ce soir.`,
+    winText: `**Dénigrant·e.** Ce qu'on est tous les deux, parfois, pour notre plus grand plaisir. Joyeux réveillon, et reste polie avec ta famille ce soir… ou pas trop.`,
+    loseText: `C'était **DÉNIGRANT·E**. Ce qu'on est tous les deux, parfois, pour notre plus grand plaisir. Joyeux réveillon, et reste polie avec ta famille ce soir… ou pas trop.`,
   },
   {
     date: "2026-12-25", type: "scratch", icon: "gift", theme: "noel", title: "Notre premier Noël",
@@ -104,15 +111,14 @@ C'est là que j'ai su que j'étais fichu.`,
   },
   {
     date: "2026-12-28", type: "quiz", icon: "brain", theme: "fraise/noeuds", title: "Quiz : nos 6 premiers mois",
-    todo: "Complète les questions 3 à 5",
     intro: `Petit test de mémoire sur nos six premiers mois. Pas de pression… enfin, un peu quand même.`,
     // answer : index de la bonne réponse (0 = première). Plusieurs bonnes réponses : [1, 3]
     questions: [
       { q: "Quel jour notre histoire a-t-elle commencé ?", options: ["Le 6 juin", "Le 14 juin", "Le 20 juin", "Le 14 juillet"], answer: 1, comment: "Le 14 juin 2026. Date gravée, et mot de passe de ce site au passage." },
       { q: "Le 20 décembre, ça faisait combien de temps qu'on était ensemble ?", options: ["6 mois pile", "6 mois et 6 jours", "5 mois et 30 jours", "Une éternité"], answer: [1, 3], comment: "6 mois et 6 jours au calendrier. Une éternité dans mon cœur. Les deux comptent." },
-      { q: "[à compléter] Où a eu lieu notre premier rendez-vous ?", options: ["[à compléter] Bonne réponse", "[à compléter] Mauvaise réponse 1", "[à compléter] Mauvaise réponse 2", "[à compléter] Mauvaise réponse 3"], answer: 0, comment: "[à compléter] Un petit commentaire sur ce jour-là." },
-      { q: "Qui a envoyé le premier message ?", options: ["Toi", "Moi", "Personne, c'était télépathique"], answer: 1, comment: "[à compléter] Vérifie la bonne réponse (answer: 0 = Toi, 1 = Moi) et ajoute un commentaire." },
-      { q: "[à compléter] Quel est le surnom que je te donne le plus ?", options: ["[à compléter] Bonne réponse", "[à compléter] Autre surnom", "[à compléter] Autre surnom", "[à compléter] Autre surnom"], answer: 0, comment: "[à compléter]" },
+      { q: "Où a eu lieu notre premier rendez-vous ?", options: ["Gare de Lyon", "Bercy", "Le Laho", "Quai Saint-Bernard"], answer: 2, comment: "Le Laho. Là où tout a commencé." },
+      { q: "Qui a envoyé le premier message ?", options: ["Toi", "Moi", "Ça dépend à qui on demande"], answer: [1, 2], comment: "Officiellement, c'est moi. Pour nos proches, c'est toi. Et on s'en tient à cette version." },
+      { q: "Quel est le surnom que tu me donnes le plus ?", options: ["Lover boy", "Mon chai", "Mon cœur", "Champion"], answer: 2, comment: "Mon cœur. Les autres ont leurs moments, mais celui-là gagne à chaque fois." },
       { q: "Combien de cases compte ce calendrier ?", options: ["24", "30", "36", "Pas assez"], answer: 2, comment: "36. Une pour chaque jour sans toi." },
     ],
     results: [
@@ -138,13 +144,13 @@ C'est là que j'ai su que j'étais fichu.`,
     date: "2026-12-31", type: "capsule", icon: "mail", theme: "vinyle/notes", title: "Capsule temporelle",
     intro: `Dernier jour de 2026.
 
-Je te propose un petit rituel : écris un message à **la {nom} du 14 juin 2027**, le jour de nos 1 an. Un souhait, un espoir, ce que tu ressens ce soir, ce que tu voudrais avoir vécu d'ici là… Personne ne le lira avant cette date, pas même toi.
+Je te propose un petit rituel : écris-moi un message que je ne lirai que le **14 juin 2027**, le jour de nos 1 an. Un souhait, un espoir, ce que tu ressens ce soir, ce que tu voudrais qu'on ait vécu d'ici là…
 
-Une fois scellée, la capsule ne s'ouvrira que le **14 juin 2027**.`,
-    placeholder: "Chère moi du 14 juin 2027…",
-    sealedText: `Elle est bien au chaud. On l'ouvrira pour nos 1 an, ensemble j'espère. Excellent réveillon, et à l'année prochaine.`,
+De mon côté, je t'ai écrit moi aussi. Personne ne lira rien avant cette date : ni toi, ni moi. Le 14 juin, chacun découvrira le message de l'autre.`,
+    placeholder: "Mon cœur, le 14 juin 2027…",
+    sealedText: `Elle est bien au chaud. Le jour de nos 1 an, je lirai la tienne et tu liras la mienne. Excellent réveillon, et à l'année prochaine.`,
     hisMessage: `[à compléter] Écris ici ton propre message pour elle, qui ne s'affichera que le 14 juin 2027 (laisse vide "" pour ne rien mettre).`,
-    allowBackup: true,
+    allowBackup: false, // elle t'écrit à toi : pas de copie de secours envoyée (la sauvegarde en ligne suffit)
   },
 
   /* ───────────────────────────── JANVIER ───────────────────────────── */
@@ -159,18 +165,17 @@ Une fois scellée, la capsule ne s'ouvrira que le **14 juin 2027**.`,
   },
   {
     date: "2027-01-02", type: "flipcards", icon: "heart", theme: "fraise/vichy", title: "Quelques raisons",
-    todo: "Remplace par tes vraies raisons",
-    intro: `Il y en a beaucoup trop pour une seule case. Voici les premières. Touche chaque carte pour la retourner.`,
+    intro: `Quelques raisons pour lesquelles je t'aime. Touche chaque carte pour la retourner.`,
     frontLabel: "Raison",
     cards: [
-      "Ton rire, qui arrive toujours une seconde avant la fin de ta propre blague.",
-      "La façon dont tu m'écoutes, vraiment.",
-      "Ta force tranquille, même pendant les semaines difficiles.",
-      "Le fait que tu rendes les choses banales spéciales.",
-      "Ta douceur avec les gens que tu aimes.",
-      "Parce qu'avec toi, je n'ai pas besoin de jouer un rôle.",
+      "Tu es fort sympathique.",
+      "Tu es drôle. Vraiment drôle.",
+      "Tu m'intrigues comme au premier jour.",
+      "Tu es très intelligente.",
+      "She's freaky.",
+      "Et la vraie raison ? Il n'y en a pas une.",
     ],
-    allText: `Et ce n'est que la première série. La suite au prochain épisode.`,
+    allText: `Toutes ces raisons ne sont que des facettes. Au fond, il n'y a pas une raison en particulier : c'est un tout. Je t'aime, et puis c'est tout.`,
   },
   {
     date: "2027-01-03", type: "challenge", icon: "star", theme: "pastel/noeuds", title: "Défi : tes fiertés",
@@ -394,11 +399,11 @@ Mets-moi **5 morceaux** que tu écoutes en ce moment, ou qui te font penser à n
 
 Merci d'avoir joué le jeu, ouvert chaque case, relevé les défis (presque tous). J'espère que ces petits rendez-vous t'ont fait sourire autant que j'ai aimé les préparer.
 
-Ce soir, plus de cases, plus d'écran entre nous. Juste toi, moi, et tout ce qu'on a à se dire.
+Aujourd'hui, tu rentres. Repose-toi, défais ta valise (ou pas), dors dans ton lit. Et dans quelques jours, plus d'écran entre nous : juste toi, moi, et tout ce qu'on a à se dire.
 
 Bon retour à la maison.`,
-    countdownLabel: "Avant de te serrer dans mes bras",
-    countdownDone: "Tu es là.",
+    countdownLabel: "Avant ton retour",
+    countdownDone: "Tu es rentrée.",
     buttonLabel: "Bienvenue à la maison",
     coupon: { icon: "heart", title: "Des câlins illimités", text: "Sans date d'expiration. Sans conditions. Sans modération.", validity: "Valable à vie, dès maintenant" },
   },

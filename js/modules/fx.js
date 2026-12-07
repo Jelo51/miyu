@@ -230,7 +230,7 @@
           h("h3", null, "Ouverture le " + CAL.fmt(unlock, { year: true })),
           CAL.countdownEl(unlock, ctx, { small: true })));
         stage.append(CAL.richEl(d.sealedText));
-        if (d.hisMessage) stage.append(h("p", { class: "muted small center" }, CAL.tpl("{moi} a lui aussi glissé un mot dans la capsule. Même date d'ouverture.")));
+        if (d.hisMessage) stage.append(h("p", { class: "muted small center" }, CAL.tpl("{moi} t'a écrit lui aussi. Même date d'ouverture.")));
         if (d.allowBackup !== false) stage.append(h("div", { class: "center" }, h("button", { class: "btn btn-ghost btn-small", onclick: () =>
           CAL.notify(`CAPSULE TEMPORELLE de {nom}\nÀ NE PAS LIRE AVANT LE ${CAL.fmt(unlock, { year: true }).toUpperCase()}\n\n\n\n\n\n\n\n\n\n${st.text}`) },
           "Mettre une copie de secours à l'abri chez {moi}".replace("{moi}", C.myName))),
@@ -238,7 +238,7 @@
         return;
       }
       if (!st.text && st.locked) { stage.append(h("p", { class: "muted" }, "Ta capsule est en train d'arriver… recharge la page dans un instant.")); CAL.sync && CAL.sync.pull(); return; }
-      stage.append(h("p", { class: "eyebrow" }, "Tu l'as écrite le " + CAL.fmt(new Date(st.sealedAt), { year: true })),
+      stage.append(h("p", { class: "eyebrow" }, CAL.tpl(d.myLabel || "Ton message pour {moi}, écrit le ") + CAL.fmt(new Date(st.sealedAt), { year: true })),
         h("div", { class: "letter" }, h("p", { class: "capsule-text" }, st.text)));
       if (d.hisMessage) stage.append(h("p", { class: "eyebrow" }, "Et voici le mot de " + C.myName), h("div", { class: "letter" }, CAL.richEl(d.hisMessage), h("p", { class: "signature" }, C.myName)));
       setTimeout(() => CAL.confetti({ count: 200, hearts: 0.8 }), 300);
@@ -253,6 +253,10 @@
     const dl = h("a", { class: "btn btn-primary", download: d.fileName || "attestation-fin-de-stage.png", href: "#" }, ...CAL.label("Télécharger l'attestation", "download"));
     root.append(holder, h("div", { class: "actions" }, dl));
     if (d.coupon) root.append(h("p", { class: "eyebrow mt" }, "Et parce qu'une réussite, ça se fête…"), CAL.couponEl(d.coupon, `d${d.day}_0`));
+    if (d.portfolio && d.portfolio.url) root.append(h("div", { class: "pf-gift" },
+      h("p", { class: "eyebrow" }, CAL.tpl(d.portfolio.eyebrow || "Et pour la suite…")),
+      CAL.richEl(d.portfolio.text),
+      h("a", { class: "btn btn-primary", href: d.portfolio.url, target: "_blank", rel: "noopener" }, CAL.label(d.portfolio.label || "Découvrir ton portfolio", "arrow-up-right", true))));
     const W = 1600, H = 1130;
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const g = cv.getContext("2d");

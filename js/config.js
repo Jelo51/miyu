@@ -108,6 +108,27 @@ window.CAL_CONFIG = {
     doneButton: "Ouvrir mon calendrier",
   },
 
+  // Mot d'accueil : s'affiche une fois, à la première ouverture du calendrier (le 21)
+  intro: {
+    text: `Bonjour {nom},
+
+Comme nous allons être éloignés pendant un certain temps, j'ai pensé à créer ce calendrier pour continuer à faire partie de ton quotidien, même à distance.
+
+**Comment ça fonctionne ?**
+
+Il y a une case pour chaque jour qui nous sépare. Comme dans le mot mystère du teaser, tu auras donc une surprise par jour. Si tu actives les notifications, tu recevras un rappel tous les jours à 13h, histoire de te laisser faire la grasse mat.
+
+En bas à droite de l'écran, il y a un petit cœur qui m'envoie une notification à chaque fois que tu penses à moi. Donc si tu veux me spammer, n'hésite surtout pas à appuyer dessus.
+
+Tu recevras des bons tout au long de ton séjour : réclame-les, comme ça tu sais déjà ce qui t'attendra à ton retour.
+
+Sur ce, je te souhaite d'excellentes vacances. Profite bien, et à très bientôt au téléphone.
+
+Je t'aime.`,
+    signature: "{moi}",
+    button: "C'est parti",
+  },
+
   // Préfixe de stockage local (change-le pour repartir de zéro chez elle)
   storagePrefix: "cda1_",
 };

@@ -34,7 +34,8 @@ export default async function handler(req, res) {
   const today = parisToday();
   try {
     if (today === CAPSULE) {
-      const sent = await pushTo("miyu", { title: "Un an aujourd'hui", body: "Ta capsule temporelle s'ouvre aujourd'hui.", url: "/", tag: "capsule" });
+      const sent = await pushTo("miyu", { title: "Un an aujourd'hui", body: "La capsule s'ouvre aujourd'hui : un message de Loïs t'attend.", url: "/", tag: "capsule" });
+      await pushTo("admin", { title: "Un an aujourd'hui", body: "Sa capsule s'ouvre : son message t'attend dans ton tableau de bord.", url: "/", tag: "capsule" }).catch(() => 0);
       return res.status(200).json({ capsule: true, sent });
     }
     const t = diff(today, TEASER_START);

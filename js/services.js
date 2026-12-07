@@ -12,7 +12,7 @@
   CAL.PUBLIC_TOKEN = CAL._sha256js("cda-public:teaser");
 
   /* ---------- Appels au serveur ---------- */
-  CAL.api = async function (path, body, method) {
+  CAL.api = async function (path, body, method, keepalive) {
     if (!C.api || !onWeb) throw new Error("no-api");
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 6000);
@@ -21,7 +21,7 @@
         method: method || (body ? "POST" : "GET"),
         headers: { "Content-Type": "application/json", "x-cal-token": CAL.store.get("token", "") || CAL.PUBLIC_TOKEN },
         body: body ? JSON.stringify(body) : undefined,
-        signal: ctrl.signal, cache: "no-store",
+        signal: keepalive ? undefined : ctrl.signal, cache: "no-store", keepalive: !!keepalive,
       });
       if (!r.ok) throw new Error("http-" + r.status);
       return await r.json();

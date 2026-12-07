@@ -12,7 +12,7 @@
 
   /* ---------- Stockage (local + synchronisé avec le serveur) ---------- */
   // Clés propres à cet appareil, jamais envoyées au serveur
-  CAL.LOCAL_KEYS = /^(auth|dev|simDate|unlockAll|skipTeaser|devOpen|sound|installSeen|pushAsked|installDismissed|clockOffset|token|_meta)$/;
+  CAL.LOCAL_KEYS = /^(auth|dev|simDate|unlockAll|skipTeaser|devOpen|sound|installSeen|pushAsked|installDismissed|clockOffset|token|lovePending|_meta)$/;
   const raw = {
     get(k, d) { try { const v = localStorage.getItem(P + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) {} },
@@ -475,13 +475,83 @@
         h("div", { class: "grid" }, list.map((c) => tileEl(c, o, today))));
     });
 
-    app.replaceChildren(header, h("main", { class: "board" }, sections),
-      h("footer", { class: "foot" }, "Fait à la main par " + C.myName + ", une case à la fois."));
+    app.replaceChildren(header, loveButton(), h("main", { class: "board" }, sections),
+      h("footer", { class: "foot" }, "Fait à la main par " + C.myName + ", une case à la fois.", C.intro ? [h("br"), h("button", { class: "linkish", onclick: () => showIntro(true) }, "Relire le mot d'accueil")] : null));
     if (CAL.dev) renderDevPanel();
 
     const m = location.hash.match(/^#j(\d+)$/);
     if (m) { const c = CASES[+m[1] - 1]; if (c && CAL.isUnlocked(c)) openCase(c, true); }
+    else if (CAL.isUnlocked(CASES[0])) setTimeout(() => showIntro(false), 500);
+    // cœurs restés en attente (appli fermée trop tôt)
+    const lp = CAL.store.get("lovePending", null);
+    if (lp && lp.count) { if (Date.now() - lp.last > LOVE_DELAY) loveFlush(false); else loveSchedule(); }
   }
+
+  /** Bouton cœur « Je pense à toi » (côté Miyu, dans le calendrier uniquement).
+      Elle peut appuyer autant qu'elle veut : tu reçois une synthèse
+      « Miyu a pensé à toi X fois… » 5 minutes après son dernier appui. */
+  const LOVE_DELAY = 5 * 60 * 1000;
+  let loveTimer = null;
+  function loveFlush(beacon) {
+    const p = CAL.store.get("lovePending", null);
+    if (!p || !p.count) return;
+    CAL.store.del("lovePending");
+    clearTimeout(loveTimer); loveTimer = null;
+    const n = p.count;
+    const mins = Math.max(5, Math.ceil((p.last - p.first) / 60000));
+    const text = n === 1 ? `${C.herName} a pensé à toi.` : `${C.herName} a pensé à toi ${n} fois ces ${mins} dernières minutes.`;
+    if (!CAL.apiOK) { CAL.store.set("lovePending", p); return; }
+    CAL.api("/notify", { text, kind: "love", count: n }, null, beacon).catch(() => {
+      const q = CAL.store.get("lovePending", { count: 0, first: p.first, last: p.last });
+      q.count += n; CAL.store.set("lovePending", q);
+    });
+  }
+  CAL.loveFlush = loveFlush;
+  function loveSchedule() {
+    clearTimeout(loveTimer);
+    const p = CAL.store.get("lovePending", null);
+    if (!p) return;
+    const wait = Math.max(0, p.last + LOVE_DELAY - Date.now());
+    loveTimer = setTimeout(() => loveFlush(false), wait);
+  }
+  document.addEventListener("visibilitychange", () => {
+    // si elle quitte l'appli, on envoie tout de suite (sinon le minuteur serait perdu)
+    if (document.hidden) loveFlush(true); else loveSchedule();
+  });
+  function loveButton() {
+    const btn = h("button", { class: "love-btn", "aria-label": `Dire à ${C.myName} que je pense à lui`, onclick: () => {
+      btn.classList.remove("beat"); void btn.offsetWidth; btn.classList.add("beat");
+      const wrap = btn.closest(".love-wrap"); wrap.classList.add("beat"); clearTimeout(wrap._t); wrap._t = setTimeout(() => wrap.classList.remove("beat"), 1600);
+      const r = btn.getBoundingClientRect();
+      CAL.confetti({ count: 22, x: r.left + r.width / 2, y: r.top, hearts: 1, spread: 1.1, quiet: true, colors: ["#E2557F", "#F2A7B5", "#FFFFFF"] });
+      CAL.sound("pop");
+      const now = Date.now();
+      const p = CAL.store.get("lovePending", null) || { count: 0, first: now, last: now };
+      if (!p.count) CAL.toast(`Chaque cœur compte. ${C.myName} les recevra tous d'un coup.`);
+      p.count++; p.last = now; CAL.store.set("lovePending", p);
+      badge.textContent = p.count; badge.hidden = false;
+      loveSchedule();
+    } }, CAL.icon("heart", "ico-fill"));
+    const pend = CAL.store.get("lovePending", null);
+    const badge = h("span", { class: "love-badge", hidden: !(pend && pend.count) }, pend ? pend.count : "");
+    return h("div", { class: "love-wrap" }, h("span", { class: "love-btn-box" }, btn, badge), h("span", { class: "love-label" }, "Je pense à toi"));
+  }
+
+  /** Mot d'accueil (une seule fois, à la première ouverture du calendrier) */
+  function showIntro(force) {
+    const I = C.intro;
+    if (!I || (!force && (CAL.store.get("introSeen", false) || CAL.dev))) return false;
+    const close = () => { CAL.store.set("introSeen", true); ov.classList.remove("show"); setTimeout(() => ov.remove(), 350); };
+    const ov = h("div", { class: "modal-overlay", onclick: (e) => { if (e.target === ov) close(); } },
+      h("div", { class: "modal intro", role: "dialog", "aria-modal": "true" },
+        h("button", { class: "sheet-close", "aria-label": "Fermer", onclick: close }, CAL.icon("x")),
+        h("div", { class: "letter" }, CAL.richEl(I.text), h("p", { class: "signature" }, CAL.tpl(I.signature || "{moi}"))),
+        h("div", { class: "actions" }, h("button", { class: "btn btn-primary btn-big", onclick: () => { close(); CAL.confetti({ count: 120, hearts: 0.7 }); } }, CAL.label(I.button || "C'est parti", "heart")))));
+    document.body.append(ov);
+    requestAnimationFrame(() => ov.classList.add("show"));
+    return true;
+  }
+  CAL.showIntro = showIntro;
 
   /** Après le dernier jour : mode souvenir, prochain rendez-vous la capsule */
   function souvenirEl(today) {
@@ -657,7 +727,7 @@
             }
             location.reload();
           } }, "Voir la page d'attente")),
-        h("div", { class: "dev-row" }, h("button", { class: "dev-dash", onclick: () => CAL.openDashboard && CAL.openDashboard() }, "Tableau de bord")),
+        h("div", { class: "dev-row" }, h("button", { class: "dev-dash", onclick: () => CAL.openDashboard && CAL.openDashboard() }, "Tableau de bord"), h("button", { onclick: () => showIntro(true) }, "Mot d'accueil")),
         h("label", null, "Serveur et notifications"),
         h("p", { class: "dev-note" }, CAL.apiOK ? "Serveur connecté (heure, sauvegarde, notifications)." : "Serveur non joignable : le site fonctionne en local (normal dans l'aperçu ou en local)."),
         h("div", { class: "dev-row" },
@@ -741,7 +811,7 @@
 
   function renderTeaser() {
     stopWait();
-    document.body.className = "is-login is-teaser";
+    document.body.className = "is-login is-teaser" + (CAL.dev ? " is-dev" : "");
     CAL.applyTheme(T.theme || CASES[0].theme);
     const card = h("div", { class: "login-card teaser" },
       h("p", { class: "eyebrow" }, "Pour " + C.herName),

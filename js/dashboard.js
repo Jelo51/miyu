@@ -30,7 +30,7 @@
       case "clue": return v.guess ? `Sa théorie : « ${v.guess} »` : null;
       case "wheel": return v.chosen ? `Idée choisie : ${v.chosen}` : null;
       case "challenge": return v.done ? "Défi relevé" : null;
-      case "capsule": return v.sealedAt ? `Capsule scellée le ${fmt(v.sealedAt)} (illisible avant le 14 juin 2027)` : v.text ? "Capsule en cours d'écriture" : null;
+      case "capsule": return v.sealedAt ? (v.text && !v.locked ? `Sa capsule pour toi (écrite le ${fmt(v.sealedAt)}) :\n\n${v.text}` : `Capsule scellée le ${fmt(v.sealedAt)} (illisible avant le 14 juin 2027)`) : v.text ? "Capsule en cours d'écriture" : null;
       case "wordle": return v.done ? (v.won ? `Mot trouvé en ${v.guesses.length} essai(s)` : "Mot non trouvé") : v.guesses && v.guesses.length ? `${v.guesses.length} essai(s) en cours` : null;
       case "memory": return v.best ? `Record : ${v.best} coups` : null;
       case "flipcards": return v.seen && v.seen.length ? `${v.seen.length}/${c.cards.length} cartes retournées` : null;
@@ -69,7 +69,9 @@
         h("div", { class: "dash-stat" }, h("small", null, "Dernière activité"), h("b", null, lastLog ? fmt(new Date(lastLog.t).toISOString()) : visits.length ? visits[visits.length - 1] : "Aucune")),
         h("div", { class: "dash-stat" }, h("small", null, "Jours de visite (teaser)"), h("b", null, visits.length)),
         h("div", { class: "dash-stat" }, h("small", null, "Cases ouvertes"), h("b", null, `${opened.length}/36`)),
-        h("div", { class: "dash-stat" }, h("small", null, "Ses rappels"), h("b", null, data.subs ? "Activés" : "Non activés"))));
+        h("div", { class: "dash-stat" }, h("small", null, "Ses rappels"), h("b", null, data.subs ? "Activés" : "Non activés")),
+        h("div", { class: "dash-stat" }, h("small", null, "Elle pense à toi"), h("b", null, `${(data.log || []).filter((x) => x.kind === "love").reduce((a, x) => a + (x.count || 1), 0)} fois`)),
+        h("div", { class: "dash-stat" }, h("small", null, "Dernier « je pense à toi »"), h("b", null, (() => { const l = (data.log || []).find((x) => x.kind === "love"); return l ? fmt(new Date(l.t).toISOString()) : "—"; })()))));
 
       /* Je pense à toi */
       const ta = h("textarea", { class: "input", rows: 3, maxlength: 240, placeholder: "Un petit mot, il arrivera en notification sur son téléphone…" });
