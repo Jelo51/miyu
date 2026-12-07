@@ -705,3 +705,27 @@ a { color: var(--rose-deep); }
 .pf-gift { margin-top: 1.6rem; padding: 18px 18px 20px; border-radius: var(--r-lg, 18px); background: color-mix(in srgb, var(--paper) 85%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
 .pf-gift .eyebrow { margin-top: 0; }
 .pf-gift .btn { margin-top: .4rem; }
+.video-block { margin-top: 1.6rem; }
+.video-block .eyebrow { margin-bottom: .3rem; }
+.video-block .embed { margin-top: .8rem; }
+.video-block.rise { animation: videoRise .6s .4s both ease-out; }
+@keyframes videoRise { from { opacity: 0; transform: translateY(14px); } }
+
+/* ---------- Mini-jeu de course ---------- */
+.runner { position: relative; width: 100%; border-radius: var(--r-lg, 18px); overflow: hidden; background: #E7E1D8; margin-bottom: 1.4rem; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 14px 30px -18px rgba(0,0,0,.35); }
+.runner-canvas { display: block; touch-action: none; }
+.runner-ov { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(29, 26, 33, .38); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+.runner-ov[hidden] { display: none; }
+.runner-card { width: min(340px, 100%); background: var(--paper, #FFFDF8); border-radius: 20px; padding: 22px 20px; text-align: center; box-shadow: 0 20px 50px -20px rgba(0,0,0,.5); animation: runnerPop .25s ease-out; }
+@keyframes runnerPop { from { transform: scale(.95); opacity: 0; } }
+.runner-card h3 { font-family: Gloock, Georgia, serif; font-weight: 400; font-size: 1.8rem; margin: 0 0 .4rem; }
+.runner-card p { margin: 0 0 .8rem; }
+.runner-kicker { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent, #E2557F); font-weight: 700; }
+.runner-ctrl { list-style: none; padding: 0; margin: .4rem 0 1rem; text-align: left; display: grid; gap: 8px; font-size: .9rem; }
+.runner-ctrl li { display: flex; gap: 10px; align-items: flex-start; }
+.runner-ctrl .ico { flex: none; margin-top: 2px; color: var(--accent, #E2557F); }
+.runner-best { color: var(--muted, #7a6a6e); font-size: .9rem; }
+.runner-score { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: .2rem 0 .3rem; color: var(--accent, #E2557F); }
+.runner-score strong { font: 400 3.4rem/1 Gloock, Georgia, serif; color: var(--ink, #2a1f22); }
+.runner-score .ico { width: 30px; height: 30px; align-self: center; }
+.runner-card .stack { display: grid; gap: 10px; justify-items: center; }

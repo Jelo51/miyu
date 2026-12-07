@@ -35,6 +35,7 @@
       case "memory": return v.best ? `Record : ${v.best} coups` : null;
       case "flipcards": return v.seen && v.seen.length ? `${v.seen.length}/${c.cards.length} cartes retournées` : null;
       case "scratch": return v.revealed ? "Carte grattée" : null;
+      case "finale": return v.game && v.game.plays ? `Course : ${v.game.plays} partie(s)${v.game.finishes ? `, terminée ${v.game.finishes} fois, record ${v.game.best} cœurs` : ", pas encore terminée"}` : null;
       case "place": return v.want ? "A dit « j'ai envie »" : null;
       default: return null;
     }

@@ -140,6 +140,7 @@
 
   /* ---------- Final : 25 janvier ---------- */
   M.finale = function (root, d, ctx) {
+    if (d.game && CAL.runnerEl) root.append(CAL.runnerEl(d.game, ctx));
     if (d.photo) root.append(CAL.photo(d.photo, d.caption));
     root.append(h("div", { class: "letter" }, CAL.richEl(d.text), h("p", { class: "signature" }, CAL.tpl(d.signature || "{moi}"))));
     root.append(h("div", { class: "panel" },

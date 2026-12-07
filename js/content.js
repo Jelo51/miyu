@@ -45,7 +45,7 @@ Ce n'est pas un calendrier de l'Avent. C'est un calendrier de l'*Après* : pas p
 
 Tout se modifie directement sur la page : clique sur **Modifier** tout en bas, entre le mot de passe du calendrier, et change ce que tu veux. Les textes surlignés sont des exemples à remplacer. Il n'y a plus qu'à le remplir pendant les vacances… ou pas, profite d'abord.`,
       label: "Découvrir ton portfolio",
-      url: "https://maelys-yace.com/", // adresse du portfolio (ex. "https://miyu-nom.fr") ; tant que c'est vide, le bouton n'apparaît pas
+      url: "maelys-yace.com", // adresse du portfolio (ex. "https://miyu-nom.fr") ; tant que c'est vide, le bouton n'apparaît pas
     },
   },
   {
@@ -85,6 +85,9 @@ Pour pimenter ces 36 jours, voici ta grille de **bingo des vacances**. Coche une
 
 Cette année, mon plus beau cadeau, je l'ai reçu en juin. Profite de chaque minute aujourd'hui : mange trop, ris fort, dors tard. L'année prochaine, on le fête ensemble.`,
     coverText: "Gratte ici",
+    videoTitle: "Le tuto pour monter ton charm",
+    videoText: `Ton cadeau se monte toi-même. Suis la vidéo pas à pas, et envoie-moi une photo du résultat.`,
+    video: "https://youtu.be/113JnQfs794",
   },
   {
     date: "2026-12-26", type: "challenge", icon: "camera", theme: "pastel/notes", title: "Défi photo du jour",
@@ -102,7 +105,6 @@ Cette année, mon plus beau cadeau, je l'ai reçu en juin. Profite de chaque min
   {
     date: "2026-12-27", type: "note", icon: "message-circle-heart", theme: "vinyle/vichy", title: "Un souvenir",
     todo: "Raconte une vraie anecdote",
-    photo: "media/souvenir-1.jpg", // facultatif (supprime la ligne si pas de photo)
     text: `Tu te souviens de ce moment ?
 
 [à compléter] Raconte ici une anecdote à vous : la première fois que tu l'as fait rire, un fou rire, un moment gênant devenu culte… 3 ou 4 phrases suffisent.
@@ -293,7 +295,6 @@ Ton sérieux, ton générique, ta voix de présentatrice. Je veux tout.`,
   },
   {
     date: "2027-01-14", type: "counter", icon: "hourglass", theme: "pastel/pois", title: "7 mois",
-    photo: "media/7-mois.jpg", // facultatif (supprime la ligne si pas de photo)
     text: `Joyeux 7 mois, {nom}.
 
 Sept mois que tu es entrée dans ma vie, et ça a déjà tout changé. Même à distance, même pendant ces semaines, tu es là dans chaque journée. Alors j'ai fait les comptes (le compteur tourne en direct) :`,
@@ -392,7 +393,11 @@ Mets-moi **5 morceaux** que tu écoutes en ce moment, ou qui te font penser à n
   },
   {
     date: "2027-01-25", type: "finale", icon: "heart", theme: "cerise/noeuds", title: "Te revoilà",
-    photo: "media/final.jpg", // facultatif
+    // mini-jeu en tête de case (supprime ce bloc pour l'enlever)
+    game: {
+      title: "Cours, {nom} !",
+      text: "Traverse les 10 zones de l'aéroport, évite les obstacles et ramasse un maximum de cœurs. Quelqu'un t'attend à l'arrivée.",
+    },
     text: `{nom},
 
 36 cases. 36 jours. On y est.
