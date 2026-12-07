@@ -10,7 +10,12 @@
     const content = h("div", { class: "scratch-content" }, CAL.photo(d.photo, d.caption), h("div", { class: "letter" }, CAL.richEl(d.message), d.signature !== false ? h("p", { class: "signature" }, CAL.tpl(d.signature || "{moi}")) : null));
     const card = h("div", { class: "scratch" }, content);
     root.append(card);
-    if (st.revealed) return;
+    // vidéo (tuto…) : n'apparaît qu'une fois la carte grattée, pour ne rien dévoiler
+    const extra = () => d.video ? h("div", { class: "video-block" },
+      d.videoTitle ? h("p", { class: "eyebrow" }, CAL.tpl(d.videoTitle)) : null,
+      d.videoText ? CAL.richEl(d.videoText) : null,
+      CAL.embedEl(d.video)) : null;
+    if (st.revealed) { const x = extra(); if (x) root.append(x); return; }
     const cv = h("canvas", { class: "scratch-canvas", "aria-label": "Zone à gratter" });
     const skip = h("button", { class: "linkish", onclick: () => reveal() }, "Pas la patience ? Tout révéler");
     card.append(cv);
@@ -52,6 +57,7 @@
       cv.classList.add("gone"); skip.remove();
       setTimeout(() => cv.remove(), 700);
       CAL.confetti({ count: 150, hearts: 0.7 });
+      const x = extra(); if (x) { x.classList.add("rise"); root.append(x); }
     }
     cv.addEventListener("pointerdown", (e) => { started = true; cv.setPointerCapture(e.pointerId); last = null; scratchTo(pos(e)); });
     cv.addEventListener("pointermove", (e) => { if (e.buttons || e.pointerType === "touch") { if (cv.hasPointerCapture(e.pointerId)) scratchTo(pos(e)); } });
@@ -230,7 +236,9 @@
           h("h3", null, "Ouverture le " + CAL.fmt(unlock, { year: true })),
           CAL.countdownEl(unlock, ctx, { small: true })));
         stage.append(CAL.richEl(d.sealedText));
-        if (d.hisMessage) stage.append(h("p", { class: "muted small center" }, CAL.tpl("{moi} t'a écrit lui aussi. Même date d'ouverture.")));
+        const his = h("p", { class: "muted small center" });
+        stage.append(his);
+        hisCapsule().then((c) => { if (c.sealed || c.text) his.textContent = CAL.tpl("{moi} t'a écrit lui aussi. Même date d'ouverture."); });
         if (d.allowBackup !== false) stage.append(h("div", { class: "center" }, h("button", { class: "btn btn-ghost btn-small", onclick: () =>
           CAL.notify(`CAPSULE TEMPORELLE de {nom}\nÀ NE PAS LIRE AVANT LE ${CAL.fmt(unlock, { year: true }).toUpperCase()}\n\n\n\n\n\n\n\n\n\n${st.text}`) },
           "Mettre une copie de secours à l'abri chez {moi}".replace("{moi}", C.myName))),
@@ -240,11 +248,19 @@
       if (!st.text && st.locked) { stage.append(h("p", { class: "muted" }, "Ta capsule est en train d'arriver… recharge la page dans un instant.")); CAL.sync && CAL.sync.pull(); return; }
       stage.append(h("p", { class: "eyebrow" }, CAL.tpl(d.myLabel || "Ton message pour {moi}, écrit le ") + CAL.fmt(new Date(st.sealedAt), { year: true })),
         h("div", { class: "letter" }, h("p", { class: "capsule-text" }, st.text)));
-      if (d.hisMessage) stage.append(h("p", { class: "eyebrow" }, "Et voici le mot de " + C.myName), h("div", { class: "letter" }, CAL.richEl(d.hisMessage), h("p", { class: "signature" }, C.myName)));
+      const hisBox = h("div");
+      stage.append(hisBox);
+      hisCapsule().then((c) => { if (c.text) hisBox.append(h("p", { class: "eyebrow" }, "Et voici le mot de " + C.myName), h("div", { class: "letter" }, h("p", { class: "capsule-text" }, c.text), h("p", { class: "signature" }, C.myName))); });
       setTimeout(() => CAL.confetti({ count: 200, hearts: 0.8 }), 300);
     }
     render();
   };
+  /* message de Loïs : écrit depuis son tableau de bord, gardé sur le serveur (illisible avant la date) */
+  let hisCache = null;
+  function hisCapsule() {
+    if (!hisCache) hisCache = (CAL.apiOK ? CAL.api("/capsule") : Promise.reject()).catch(() => ({}));
+    return hisCache;
+  }
 
   /* ---------- Attestation de fin de stage ---------- */
   M.certificate = function (root, d, ctx) {

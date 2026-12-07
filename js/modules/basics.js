@@ -25,10 +25,25 @@
   };
 
   /* ---------- Mot doux / anecdote ---------- */
-  M.note = function (root, d) {
+  M.note = function (root, d, ctx) {
     if (d.photo) root.append(CAL.photo(d.photo, d.caption));
     root.append(h("div", { class: "letter" }, CAL.richEl(d.text), d.signature !== false ? h("p", { class: "signature" }, CAL.tpl(d.signature || "{moi}")) : null));
     if (d.ps) root.append(CAL.richEl(d.ps, "muted small"));
+    if (!d.ask) return;
+    // question posée à la fin du mot : sa réponse t'est envoyée
+    const st = ctx.state({ answer: "", sentAt: 0 });
+    const ta = h("textarea", { class: "input", rows: 3, placeholder: CAL.tpl(d.ask.placeholder || "Ta réponse…") });
+    ta.value = st.answer || "";
+    const sentNote = h("p", { class: "muted small center" });
+    const showSent = () => { sentNote.textContent = st.sentAt ? `Envoyé à ${C.myName} le ${CAL.fmt(new Date(st.sentAt))}. Tu peux encore la modifier.` : ""; };
+    const btn = h("button", { class: "btn btn-primary", onclick: (e) => {
+      const v = ta.value.trim(); if (!v) { ta.focus(); return; }
+      st.answer = v; st.sentAt = Date.now(); ctx.save(st); showSent();
+      CAL.notify(`${C.herName} répond à « ${CAL.tpl(d.ask.question)} » : ${v}`, { kind: "answer" });
+      CAL.burstFrom(e.currentTarget, { count: 60 });
+    } }, CAL.label(d.ask.button || "Envoyer à {moi}", "send"));
+    showSent();
+    root.append(h("div", { class: "panel ask" }, h("p", { class: "ask-q" }, CAL.tpl(d.ask.question)), ta, h("div", { class: "actions" }, btn), sentNote));
   };
 
   /* ---------- Défi (photo, vocal, petit message…) ---------- */

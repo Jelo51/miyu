@@ -35,10 +35,54 @@
       case "memory": return v.best ? `Record : ${v.best} coups` : null;
       case "flipcards": return v.seen && v.seen.length ? `${v.seen.length}/${c.cards.length} cartes retournées` : null;
       case "scratch": return v.revealed ? "Carte grattée" : null;
+      case "note": return v.answer ? `Sa réponse : « ${v.answer} »` : null;
       case "finale": return v.game && v.game.plays ? `Course : ${v.game.plays} partie(s)${v.game.finishes ? `, terminée ${v.game.finishes} fois, record ${v.game.best} cœurs` : ", pas encore terminée"}` : null;
       case "place": return v.want ? "A dit « j'ai envie »" : null;
       default: return null;
     }
+  }
+
+  /** Ta capsule pour elle : écriture à partir du 31/12, scellée, lue par elle le 14/06/2027 */
+  function myCapsule(it) {
+    const sec = h("div", { class: "dash-sec" }, h("h3", null, CAL.icon("mail", "ico-accent"), "Ma capsule pour " + C.herName), h("p", { class: "muted small" }, "Chargement…"));
+    const capCase = window.CAL_CASES.slice().sort((a, b) => a.date.localeCompare(b.date)).map((c, i) => Object.assign({ day: i + 1 }, c)).find((c) => c.type === "capsule");
+    const hers = capCase && it["c_" + capCase.day] ? it["c_" + capCase.day].v : {};
+    const herLine = () => h("p", { class: "muted small" }, hers && hers.sealedAt ? `${C.herName} a scellé la sienne le ${fmt(hers.sealedAt)}.` : `${C.herName} n'a pas encore scellé la sienne.`);
+    CAL.api("/capsule").then((cap) => {
+      const head = sec.firstChild;
+      const unlock = CAL.fmt(CAL.parseDate(C.capsuleUnlock), { year: true });
+      if (cap.sealed) {
+        sec.replaceChildren(head,
+          h("p", null, `Scellée le ${fmt(cap.sealedAt)}. ${C.herName} la lira le ${unlock}, en même temps que tu liras la sienne.`),
+          h("details", null, h("summary", { class: "muted small" }, "Relire ce que j'ai écrit"), h("div", { class: "letter" }, h("p", { class: "capsule-text" }, cap.text))),
+          herLine());
+        return;
+      }
+      if (!cap.canWrite) {
+        sec.replaceChildren(head,
+          h("p", null, `Elle s'ouvre le ${capCase ? CAL.fmt(CAL.parseDate(capCase.date), { year: true }) : "31 décembre"}, le même jour que ${C.herName} écrira la sienne. Elle lira ton message le ${unlock}.`));
+        return;
+      }
+      const ta = h("textarea", { class: "input capsule-ta", rows: 8, placeholder: `${C.herName}, le 14 juin 2027…` });
+      ta.value = cap.text || "";
+      const st = h("small", { class: "muted" }, cap.text ? "Brouillon enregistré" : "");
+      let timer = null;
+      ta.addEventListener("input", () => { st.textContent = "…"; clearTimeout(timer); timer = setTimeout(async () => {
+        try { await CAL.api("/capsule", { text: ta.value }); st.textContent = "Brouillon enregistré"; } catch (e) { st.textContent = "Pas enregistré (connexion)"; }
+      }, 900); });
+      let armed = false;
+      const seal = h("button", { class: "btn btn-primary", onclick: async () => {
+        if (ta.value.trim().length < 3) { CAL.toast("Écris d'abord quelques mots."); return; }
+        if (!armed) { armed = true; seal.replaceChildren(...CAL.label("Sûr ? Plus de retouche après", "lock")); seal.classList.add("is-warn"); setTimeout(() => { armed = false; seal.replaceChildren(...CAL.label("Sceller ma capsule", "mail")); seal.classList.remove("is-warn"); }, 4000); return; }
+        clearTimeout(timer);
+        try { await CAL.api("/capsule", { text: ta.value, seal: true }); CAL.confetti({ count: 120, colors: ["#B88A3A", "#D9B36A", "#6E3149", "#fff"] }); CAL.openDashboard(); }
+        catch (e) { CAL.toast("Pas scellée : réessaie dans un instant"); }
+      } }, CAL.label("Sceller ma capsule", "mail"));
+      sec.replaceChildren(head,
+        h("p", { class: "muted small" }, `Elle ne pourra pas la lire avant le ${unlock}. Le brouillon s'enregistre tout seul ; une fois scellée, plus de retouche.`),
+        ta, h("div", { class: "row-between" }, st, seal), herLine());
+    }).catch((e) => sec.replaceChildren(sec.firstChild, h("p", { class: "muted small" }, String(e.message) === "http-404" ? "La fonction api/capsule.js n'est pas encore en ligne." : "Capsule indisponible pour l'instant.")));
+    return sec;
   }
 
   CAL.openDashboard = async function () {
@@ -87,6 +131,9 @@
             else CAL.toast("Pas envoyé : elle n'a pas encore activé les notifications");
           } catch (err) { CAL.toast("Erreur d'envoi"); }
         } }, ta, h("div", null, h("button", { class: "btn btn-primary", type: "submit" }, CAL.label("Envoyer", "send"))), status)));
+
+      /* Ma capsule (même jour que Miyu) */
+      body.append(myCapsule(it));
 
       /* Teaser */
       const w = teaser.word || { tries: [] };

@@ -80,7 +80,7 @@ Pour pimenter ces 36 jours, voici ta grille de **bingo des vacances**. Coche une
     date: "2026-12-25", type: "scratch", icon: "gift", theme: "noel", title: "Notre premier Noël",
     intro: `Joyeux Noël {nom}. Notre tout premier, même à distance. Ton cadeau du jour est caché sous la carte… gratte doucement.`,
     photo: "media/noel.jpg", // à compléter : une photo de vous deux (ou un souvenir)
-    caption: "[à compléter] Légende de la photo (où, quand…)",
+    caption: "Notre premier Noël ensemble.",
     message: `Joyeux premier Noël à nous.
 
 Cette année, mon plus beau cadeau, je l'ai reçu en juin. Profite de chaque minute aujourd'hui : mange trop, ris fort, dors tard. L'année prochaine, on le fête ensemble.`,
@@ -103,13 +103,19 @@ Cette année, mon plus beau cadeau, je l'ai reçu en juin. Profite de chaque min
     sendText: "Défi photo du 26 décembre ! (photo jointe)",
   },
   {
-    date: "2026-12-27", type: "note", icon: "message-circle-heart", theme: "vinyle/vichy", title: "Un souvenir",
-    todo: "Raconte une vraie anecdote",
-    text: `Tu te souviens de ce moment ?
+    date: "2026-12-27", type: "note", icon: "message-circle-heart", theme: "vinyle/vichy", title: "Le 27 mai",
+    text: `Il y a sept mois jour pour jour, le 27 mai.
 
-[à compléter] Raconte ici une anecdote à vous : la première fois que tu l'as fait rire, un fou rire, un moment gênant devenu culte… 3 ou 4 phrases suffisent.
+Ça faisait cinq ou six jours qu'on se parlait. J'étais encore à Reims, en pleine convalescence, et tu m'intriguais beaucoup. Je n'arrivais pas à savoir quel genre de personne tu étais, quelles étaient tes vraies réactions derrière tes messages, comment tu étais dans la vraie vie. J'avais juste en face de moi quelqu'un qui répondait à mes messages.
 
-C'est là que j'ai su que j'étais fichu.`,
+La veille, je t'avais demandé si tu étais libre le 1er juin. Et ce 27 mai, je t'ai envoyé l'adresse de notre premier rendez-vous.
+
+Depuis, une question me trotte dans la tête…`,
+    ask: {
+      question: "Si je n'avais jamais fait le premier pas, est-ce que tu m'aurais demandé quand on se rencontrait ?",
+      placeholder: "Sois honnête…",
+      button: "Envoyer ma réponse à {moi}",
+    },
   },
   {
     date: "2026-12-28", type: "quiz", icon: "brain", theme: "fraise/noeuds", title: "Quiz : nos 6 premiers mois",
@@ -151,7 +157,7 @@ Je te propose un petit rituel : écris-moi un message que je ne lirai que le **1
 De mon côté, je t'ai écrit moi aussi. Personne ne lira rien avant cette date : ni toi, ni moi. Le 14 juin, chacun découvrira le message de l'autre.`,
     placeholder: "Mon cœur, le 14 juin 2027…",
     sealedText: `Elle est bien au chaud. Le jour de nos 1 an, je lirai la tienne et tu liras la mienne. Excellent réveillon, et à l'année prochaine.`,
-    hisMessage: `[à compléter] Écris ici ton propre message pour elle, qui ne s'affichera que le 14 juin 2027 (laisse vide "" pour ne rien mettre).`,
+    // ton message à toi s'écrit dans ton tableau de bord à partir du 31/12 (section « Ma capsule »)
     allowBackup: false, // elle t'écrit à toi : pas de copie de secours envoyée (la sauvegarde en ligne suffit)
   },
 
@@ -285,7 +291,7 @@ Ton sérieux, ton générique, ta voix de présentatrice. Je veux tout.`,
       { s: "[à compléter] Une affirmation sur un de ses goûts.", answer: true, comment: "[à compléter]" },
       { s: "[à compléter] Une affirmation sur une de ses manies.", answer: true, comment: "[à compléter]" },
       { s: "[à compléter] Une affirmation fausse, mais crédible.", answer: false, comment: "[à compléter]" },
-      { s: "Tu me manques un peu.", answer: false, comment: "Faux : tu me manques beaucoup." },
+      { s: "Tu me manques un peu.", answer: false, comment: "Faux : tu me manques énormément." },
     ],
     results: [
       { min: 0, title: "Hmm", text: "Bon, j'ai encore des choses à apprendre sur toi. Avec plaisir." },
@@ -295,16 +301,16 @@ Ton sérieux, ton générique, ta voix de présentatrice. Je veux tout.`,
   },
   {
     date: "2027-01-14", type: "counter", icon: "hourglass", theme: "pastel/pois", title: "7 mois",
-    text: `Joyeux 7 mois, {nom}.
+    text: `Joyeux 7 mois, mon Amour.
 
-Sept mois que tu es entrée dans ma vie, et ça a déjà tout changé. Même à distance, même pendant ces semaines, tu es là dans chaque journée. Alors j'ai fait les comptes (le compteur tourne en direct) :`,
+Sept mois que tu es entrée dans ma vie, et ça a déjà tout changé : ma façon de voir les journées, de sourire sans raison et d'avoir hâte de te retrouver. Même à distance, même pendant ces semaines, tu es là dans chaque journée…`,
     facts: [
       "**{jours}** jours à écrire notre histoire",
       "Soit **{semaines}** semaines, ou **{heures}** heures",
       "Environ **{battements}** battements de mon cœur, dont pas mal pour toi",
-      "Plus que **{resteJours}** jours avant de te revoir",
+      "Plus que **{resteJours}** jours avant ton retour",
     ],
-    after: `On fêtera ça comme il se doit.`,
+    after: `On fêtera ça comme il se doit dès que tu seras de retour.`,
   },
   {
     date: "2027-01-15", type: "clue", icon: "search", theme: "fraise/noeuds", title: "Premier indice",
