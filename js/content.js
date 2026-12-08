@@ -45,7 +45,7 @@ Ce n'est pas un calendrier de l'Avent. C'est un calendrier de l'*Après* : pas p
 
 Tout se modifie directement sur la page : clique sur **Modifier** tout en bas, entre le mot de passe du calendrier, et change ce que tu veux. Les textes surlignés sont des exemples à remplacer. Il n'y a plus qu'à le remplir pendant les vacances… ou pas, profite d'abord.`,
       label: "Découvrir ton portfolio",
-      url: "maelys-yace.com", // adresse du portfolio (ex. "https://miyu-nom.fr") ; tant que c'est vide, le bouton n'apparaît pas
+      url: "https://maelys-yace.com", // adresse du portfolio (ex. "https://miyu-nom.fr") ; tant que c'est vide, le bouton n'apparaît pas
     },
   },
   {
